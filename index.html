@@ -1,1 +1,294 @@
-<h1>hello</h1>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BookBot workflow pack for n8n - 5 workflows, demo</title>
+<meta name="description" content="Walkthrough of the five n8n workflows in the BookBot workflow pack: what each one does, its real nodes and settings, and which ones need BookBot Pro.">
+<style>
+  :root{
+    --bg:#0e1116; --panel:#161b22; --panel2:#1c232c; --line:#2a3441;
+    --text:#e6edf3; --muted:#9aa7b4; --accent:#ff7a45; --ok:#3fb950; --warn:#d29922; --blue:#58a6ff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  a{color:var(--blue)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  header{padding:44px 0 26px;border-bottom:1px solid var(--line)}
+  .kicker{color:var(--accent);font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+  h1{font-size:34px;line-height:1.2;margin:10px 0 12px;letter-spacing:-.01em}
+  .lede{color:var(--muted);max-width:70ch;margin:0}
+  h2{font-size:22px;margin:38px 0 12px}
+  h3{font-size:17px;margin:0 0 6px}
+  p{margin:0 0 12px}
+  .note{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);padding:14px 16px;border-radius:8px;color:var(--muted);font-size:14.5px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+  .card p{margin:0;color:var(--muted);font-size:14.5px}
+  table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14.5px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+  code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+  .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+  .tab{background:var(--panel);border:1px solid var(--line);color:var(--text);padding:9px 14px;border-radius:8px;cursor:pointer;font-size:14px;display:flex;gap:8px;align-items:center}
+  .tab[aria-selected="true"]{background:var(--panel2);border-color:var(--accent)}
+  .tab .num{color:var(--accent);font-weight:700;font-family:ui-monospace,monospace}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px;margin-top:14px}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+  .badge{font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+  .badge.pro{color:#ffb59a;border-color:#5a3222;background:#2a1a14}
+  .badge.solo{color:#9be8b0;border-color:#1f4d2c;background:#14251a}
+  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0 6px}
+  .node{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:13.5px;min-width:110px}
+  .node b{display:block;font-size:13.5px}
+  .node span{color:var(--muted);font-size:12px}
+  .arrow{color:var(--muted)}
+  .run{margin:18px 0 4px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  button{background:var(--accent);border:0;color:#1a0d07;font-weight:700;padding:10px 16px;border-radius:8px;cursor:pointer;font-size:14.5px}
+  button:disabled{opacity:.6;cursor:default}
+  button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);font-weight:600}
+  .log{margin-top:12px;display:grid;gap:10px}
+  .step{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:12px 14px;animation:fade .25s ease both}
+  .step .head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+  .step .name{font-weight:700}
+  .step .type{color:var(--muted);font-size:12.5px}
+  .step pre{margin:8px 0 0;white-space:pre-wrap;word-break:break-word;background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:10px;color:#cfe3f5;font-size:12.8px}
+  .step .lbl{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em;margin-top:8px}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .muted{color:var(--muted)}
+  footer{margin:44px 0 60px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  @media(max-width:720px){.two{grid-template-columns:1fr}h1{font-size:27px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">BookBot workflow pack for n8n</div>
+  <h1>Five booking-business workflows, shown one step at a time</h1>
+  <p class="lede">This page walks through the five workflow JSON files that ship in the pack: what each one does, the nodes and settings it actually contains, and which ones need BookBot Pro running next to n8n.</p>
+</header>
+
+<section>
+  <h2>What is in the pack</h2>
+  <div class="grid">
+    <div class="card"><h3>5 workflow files</h3><p>Importable JSON, saved inactive, each with a setup note node explaining its placeholders.</p></div>
+    <div class="card"><h3>3 need BookBot Pro</h3><p>Workflows 01, 02 and 03 call a running BookBot Pro server (sold separately, not included).</p></div>
+    <div class="card"><h3>2 run on their own</h3><p>Workflows 04 and 05 only need n8n plus the credentials of the nodes they use.</p></div>
+    <div class="card"><h3>README</h3><p>Setup steps, variables (<code>BOOKBOT_URL</code>, <code>BOOKBOT_API_KEY</code>, <code>OWNER_PHONE</code>) and the placeholders to replace.</p></div>
+  </div>
+  <p class="note" style="margin-top:16px">The runs on this page are <strong>simulated with sample data</strong> using the same nodes and settings as the JSON files. Nothing here connects to a live n8n instance or to BookBot: in your own n8n the workflows make the real calls with your credentials.</p>
+</section>
+
+<section>
+  <h2>Which workflows need BookBot Pro</h2>
+  <table>
+    <thead><tr><th>Workflow</th><th>Trigger</th><th>BookBot Pro</th><th>Also needs</th></tr></thead>
+    <tbody>
+      <tr><td><b>01</b> Booking events to Sheet + owner alert</td><td>Webhook from BookBot</td><td>Yes, v0.9 or newer</td><td>Google Sheets, WhatsApp Cloud API</td></tr>
+      <tr><td><b>02</b> Daily agenda at 08:00</td><td>Schedule, cron <code>0 8 * * *</code></td><td>Yes, v0.9 or newer</td><td>WhatsApp Cloud API</td></tr>
+      <tr><td><b>03</b> Website form to booking</td><td>Webhook from your form</td><td>Yes, v0.9 or newer</td><td>Nothing else</td></tr>
+      <tr><td><b>04</b> Lead tracking to Sheet + owner alert</td><td>Webhook from your form</td><td>No</td><td>Google Sheets, WhatsApp Cloud API</td></tr>
+      <tr><td><b>05</b> Invoice generator by email</td><td>Webhook</td><td>No</td><td>SMTP credentials</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>Open a workflow</h2>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div id="panel" class="panel" role="tabpanel"></div>
+</section>
+
+<footer>
+  <p>BookBot workflow pack for n8n. The three workflows marked <strong>BookBot Pro required</strong> need a running BookBot Pro server, which is sold separately and is not part of this pack. Google Sheets, WhatsApp Cloud API and SMTP credentials are yours to connect.</p>
+</footer>
+
+</div>
+
+<script>
+const WF = [
+  {
+    id:"01",
+    short:"Booking events to Sheet",
+    title:"Booking events to Google Sheets + owner alert",
+    file:"01-booking-events-to-sheet-and-whatsapp.json",
+    pro:true,
+    what:"BookBot posts every booking event (created, changed, cancelled) to a webhook. The workflow keeps a Google Sheet in step with those events and sends the owner a WhatsApp message for each one.",
+    trigger:"Webhook, POST <code>/webhook/bookbot-events</code> (set as BookBot's EVENT_WEBHOOK_URL)",
+    nodes:[
+      ["BookBot webhook","Webhook","POST, path <code>bookbot-events</code>"],
+      ["Shape fields","Set","Keeps event, customer, service, start, status"],
+      ["Append to Sheet","Google Sheets, append","Document <code>YOUR_SHEET_ID</code>, sheet <code>Bookings</code>"],
+      ["Alert owner on WhatsApp","WhatsApp, send","<code>YOUR_PHONE_NUMBER_ID</code>, owner number from <code>OWNER_PHONE</code>"]
+    ],
+    steps:[
+      ["BookBot webhook","Webhook","incoming request","{\n  \"event\": \"booking.created\",\n  \"customer\": \"Sara L.\",\n  \"service\": \"Haircut\",\n  \"start\": \"2026-12-11T10:00:00Z\",\n  \"status\": \"confirmed\"\n}"],
+      ["Shape fields","Set","the raw booking","{\n  \"when\": \"2026-12-11 10:00\",\n  \"who\": \"Sara L.\",\n  \"what\": \"Haircut\",\n  \"status\": \"confirmed\"\n}"],
+      ["Append to Sheet","Google Sheets","one row","Appended to \"Bookings\": 2026-12-11 10:00 | Sara L. | Haircut | confirmed"],
+      ["Alert owner on WhatsApp","WhatsApp","the same booking","Owner message: \"New booking: Sara L. - Haircut - 11 Dec 10:00\""]
+    ]
+  },
+  {
+    id:"02",
+    short:"Daily agenda 08:00",
+    title:"Daily agenda at 08:00",
+    file:"02-daily-agenda.json",
+    pro:true,
+    what:"Every morning at 08:00 the workflow asks the BookBot API for the day's bookings, builds a short agenda and sends it to the owner on WhatsApp.",
+    trigger:"Schedule trigger, cron <code>0 8 * * *</code>",
+    nodes:[
+      ["Every morning","Schedule trigger","cron <code>0 8 * * *</code>"],
+      ["Get today's bookings","HTTP Request","GET <code>{{$env.BOOKBOT_URL}}/api/v1/bookings</code>"],
+      ["Build summary","Code","Groups the bookings by time into agenda lines"],
+      ["Send agenda on WhatsApp","WhatsApp, send","<code>YOUR_PHONE_NUMBER_ID</code> to <code>OWNER_PHONE</code>"]
+    ],
+    steps:[
+      ["Every morning","Schedule trigger","08:00","Fires once a day"],
+      ["Get today's bookings","HTTP Request","BOOKBOT_API_KEY","{\n  \"date\": \"2026-12-11\",\n  \"bookings\": [\n    {\"time\": \"10:00\", \"customer\": \"Sara L.\", \"service\": \"Haircut\"},\n    {\"time\": \"14:30\", \"customer\": \"Omar B.\", \"service\": \"Beard trim\"}\n  ]\n}"],
+      ["Build summary","Code","2 bookings","\"Agenda 11 Dec\\n10:00 Sara L. - Haircut\\n14:30 Omar B. - Beard trim\\n2 bookings\""],
+      ["Send agenda on WhatsApp","WhatsApp","the summary text","Owner message sent with the agenda"]
+    ]
+  },
+  {
+    id:"03",
+    short:"Form to booking",
+    title:"Website form to free slot to booking",
+    file:"03-form-to-booking.json",
+    pro:true,
+    what:"A form on your site posts name, phone, service_id and day. The workflow asks BookBot for the free slots of that day, books the first one, and answers <code>no_slot</code> when the day is full.",
+    trigger:"Webhook, POST <code>/webhook/book-from-form</code>",
+    nodes:[
+      ["Form webhook","Webhook","POST, path <code>book-from-form</code>"],
+      ["Get free slots","HTTP Request","GET <code>{{$env.BOOKBOT_URL}}/api/v1/slots</code> with service_id and day"],
+      ["Any slot free?","IF","<code>{{($json.slots||[]).length>0}}</code>"],
+      ["Create booking","HTTP Request","POST <code>{{$env.BOOKBOT_URL}}/api/v1/bookings</code>"],
+      ["No slot reply","Set","Answers <code>no_slot</code> on the false branch"]
+    ],
+    steps:[
+      ["Form webhook","Webhook","incoming form","{\n  \"name\": \"Yassine\",\n  \"phone\": \"+2126...\",\n  \"service_id\": 3,\n  \"day\": \"2026-12-12\"\n}"],
+      ["Get free slots","HTTP Request","service_id 3, 12 Dec","{\n  \"slots\": [\"09:30\", \"11:00\", \"16:00\"]\n}"],
+      ["Any slot free?","IF","3 slots","true branch: 3 slots available"],
+      ["Create booking","HTTP Request","09:30","{\n  \"ok\": true,\n  \"booking_id\": 918,\n  \"slot\": \"09:30\"\n}"],
+      ["No slot reply","Set","other branch, 0 slots","When the day is full the false branch answers: <code>{\"status\":\"no_slot\"}</code>"]
+    ]
+  },
+  {
+    id:"04",
+    short:"Lead tracking",
+    title:"Lead tracking to Sheet + owner alert",
+    file:"04-lead-tracking.json",
+    pro:false,
+    what:"Any form or app posts a lead to the webhook. The workflow cleans the fields, appends the lead to a Leads sheet and alerts the owner on WhatsApp. No BookBot needed.",
+    trigger:"Webhook, POST <code>/webhook/new-lead</code>",
+    nodes:[
+      ["Lead webhook","Webhook","POST, path <code>new-lead</code>"],
+      ["Clean lead","Set","Name, phone, source, message, received at"],
+      ["Add to Leads sheet","Google Sheets, append","Document <code>YOUR_SHEET_ID</code>, sheet <code>Leads</code>"],
+      ["Notify owner","WhatsApp, send","<code>YOUR_PHONE_NUMBER_ID</code> to <code>OWNER_PHONE</code>"]
+    ],
+    steps:[
+      ["Lead webhook","Webhook","incoming lead","{\n  \"name\": \"  Hind  \",\n  \"phone\": \"+2126...\",\n  \"message\": \"Do you cut hair on Sunday?\"\n}"],
+      ["Clean lead","Set","raw fields","{\n  \"name\": \"Hind\",\n  \"phone\": \"+2126...\",\n  \"source\": \"website\",\n  \"message\": \"Do you cut hair on Sunday?\"\n}"],
+      ["Add to Leads sheet","Google Sheets","one row","Appended to \"Leads\": Hind | +2126... | website | Do you cut hair on Sunday?"],
+      ["Notify owner","WhatsApp","the lead","Owner message: \"New lead: Hind - Do you cut hair on Sunday?\""]
+    ]
+  },
+  {
+    id:"05",
+    short:"Invoice by email",
+    title:"Invoice generator by email",
+    file:"05-invoice-generator.json",
+    pro:false,
+    what:"Items in, invoice out. The webhook receives a payload with line items, the Code node builds the invoice HTML with the totals, and the email node sends it to the customer. No BookBot needed.",
+    trigger:"Webhook, POST <code>/webhook/new-invoice</code>",
+    nodes:[
+      ["Invoice webhook","Webhook","POST, path <code>new-invoice</code>"],
+      ["Build invoice","Code","Totals per line, invoice HTML"],
+      ["Email invoice","Send email","SMTP credentials, subject from the payload"]
+    ],
+    steps:[
+      ["Invoice webhook","Webhook","incoming order","{\n  \"to\": \"sara@example.com\",\n  \"invoice\": \"INV-2026-014\",\n  \"items\": [\n    {\"label\": \"Haircut\", \"qty\": 1, \"price\": 120},\n    {\"label\": \"Beard trim\", \"qty\": 1, \"price\": 60}\n  ]\n}"],
+      ["Build invoice","Code","2 items","Invoice INV-2026-014, total 180.00, HTML table with one row per item"],
+      ["Email invoice","Send email","the HTML invoice","Email sent to sara@example.com with the invoice body"]
+    ]
+  }
+];
+
+const tabsEl = document.getElementById('tabs');
+const panelEl = document.getElementById('panel');
+let current = 0;
+
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function rich(s){return s;}
+
+function renderTabs(){
+  tabsEl.innerHTML = WF.map((w,i)=>`<button class="tab" role="tab" aria-selected="${i===current}" data-i="${i}"><span class="num">${w.id}</span>${w.short}</button>`).join('');
+  tabsEl.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{current=+b.dataset.i;render();});
+}
+
+function render(){
+  const w = WF[current];
+  renderTabs();
+  panelEl.innerHTML = `
+    <div class="badges">
+      <span class="badge">${w.file}</span>
+      ${w.pro?'<span class="badge pro">BookBot Pro required</span>':'<span class="badge solo">Standalone</span>'}
+      <span class="badge">Saved inactive on import</span>
+    </div>
+    <h3>${w.id} - ${w.title}</h3>
+    <p class="muted">${w.what}</p>
+    <p class="muted" style="margin-top:10px"><strong style="color:var(--text)">Trigger:</strong> ${w.trigger}</p>
+
+    <div class="flow">
+      ${w.nodes.map((n,i)=>`<div class="node"><b>${n[0]}</b><span>${n[1]}</span></div>${i<w.nodes.length-1?'<span class="arrow">&rarr;</span>':''}`).join('')}
+    </div>
+
+    <div class="run">
+      <button id="runBtn">Run the sample</button>
+      <button class="ghost" id="resetBtn">Reset</button>
+      <span class="muted" id="runState">Not run yet</span>
+    </div>
+    <div class="log" id="log"></div>
+
+    <h3 style="margin-top:24px">Nodes and settings in this file</h3>
+    <table>
+      <thead><tr><th>Node</th><th>Type</th><th>Key settings</th></tr></thead>
+      <tbody>${w.nodes.map(n=>`<tr><td><b>${n[0]}</b></td><td class="muted">${n[1]}</td><td class="mono">${n[2]}</td></tr>`).join('')}</tbody>
+    </table>
+  `;
+  document.getElementById('runBtn').onclick = run;
+  document.getElementById('resetBtn').onclick = reset;
+}
+
+function reset(){
+  document.getElementById('log').innerHTML='';
+  document.getElementById('runState').textContent='Not run yet';
+  document.getElementById('runBtn').disabled=false;
+}
+
+function run(){
+  const w = WF[current];
+  const log = document.getElementById('log');
+  const btn = document.getElementById('runBtn');
+  const state = document.getElementById('runState');
+  log.innerHTML=''; btn.disabled=true; state.textContent='Running...';
+  let i=0;
+  (function next(){
+    if(i>=w.steps.length){ state.textContent='Finished - '+w.steps.length+' nodes'; btn.disabled=false; return; }
+    const s = w.steps[i++];
+    const el = document.createElement('div');
+    el.className='step';
+    el.innerHTML = `<div class="head"><span class="name">${i}. ${s[0]}</span><span class="type">${s[1]}</span></div>
+      <div class="lbl">in</div><pre>${esc(s[2])}</pre>
+      <div class="lbl">out</div><pre>${esc(s[3])}</pre>`;
+    log.appendChild(el);
+    setTimeout(next, 620);
+  })();
+}
+
+render();
+</script>
+</body>
+</html>
